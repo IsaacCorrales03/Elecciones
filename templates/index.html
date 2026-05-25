@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema Electoral</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --red: #c80000;
+      --ink: #0a0a0a;
+      --cream: #f4f2ec;
+    }
+    html, body { height: 100%; overflow: hidden; }
+    .split {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+    }
+    .panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      gap: 1rem;
+      transition: flex .45s ease;
+    }
+    .panel:hover { flex: 1.35; }
+    .panel--tribunal  { background: var(--ink); }
+    .panel--votaciones { background: var(--cream); border-left: 1px solid #ddd8cc; }
+    .panel-label {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: .4;
+    }
+    .panel--tribunal  .panel-label { color: #fff; }
+    .panel--votaciones .panel-label { color: var(--ink); }
+    .panel-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2rem, 3.5vw, 3rem);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      transition: letter-spacing .3s ease;
+    }
+    .panel:hover .panel-title { letter-spacing: 0; }
+    .panel--tribunal  .panel-title { color: #fff; }
+    .panel--votaciones .panel-title { color: var(--ink); }
+    .panel-line {
+      width: 0; height: 2px;
+      background: var(--red);
+      transition: width .35s ease;
+    }
+    .panel:hover .panel-line { width: 40px; }
+    .panel-arrow {
+      font-size: 1rem;
+      opacity: 0;
+      transition: opacity .25s ease;
+    }
+    .panel--tribunal  .panel-arrow { color: rgba(255,255,255,.45); }
+    .panel--votaciones .panel-arrow { color: rgba(0,0,0,.3); }
+    .panel:hover .panel-arrow { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="split">
+    <a href="/tribunal" class="panel panel--tribunal">
+      <span class="panel-label">Administración</span>
+      <h1 class="panel-title">Tribunal</h1>
+      <div class="panel-line"></div>
+      <span class="panel-arrow">→</span>
+    </a>
+    <a href="/mesas" class="panel panel--votaciones">
+      <span class="panel-label">Acceso a mesas</span>
+      <h1 class="panel-title">Votaciones</h1>
+      <div class="panel-line"></div>
+      <span class="panel-arrow">→</span>
+    </a>
+  </div>
+</body>
+</html>

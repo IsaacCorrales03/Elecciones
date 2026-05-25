@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sala de Votación</title>
+    <link rel="stylesheet" href="/static/styles/mesas.css">
+</head>
+<body>
+
+    <!-- Pantalla: elegir rol -->
+    <div id="pantalla-rol">
+        <div class="rol-card">
+            <h1>Sala de votación</h1>
+            <p class="subtitle">¿Con qué rol vas a ingresar?</p>
+            <div class="rol-btns">
+                <button class="btn-rol" onclick="elegirRol('mesa')">
+                    <span class="rol-icon"></span>
+                    Mesa
+                </button>
+                <button class="btn-rol" onclick="elegirRol('supervisor')">
+                    <span class="rol-icon"></span>
+                    Supervisor
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pantalla: elegir sala -->
+    <div id="pantalla-sala" style="display:none;">
+        <div class="sala-card">
+            <button class="btn-back" onclick="volverARol()">← Volver</button>
+            <h2 id="titulo-sala"></h2>
+            <p class="subtitle">Seleccioná una sala</p>
+            <div id="lista-salas-wrap">
+                <div id="lista-salas"></div>
+                <p id="error-salas" class="error-msg"></p>
+            </div>
+            <div id="bloque-codigo" style="display:none;">
+                <div class="divider"><span>Ingresá el código de la sala</span></div>
+                <div class="codigo-wrap">
+                    <input id="input-codigo" placeholder="Ej: A3F9C1" maxlength="6" />
+                    <button class="btn-primary" onclick="unirseConCodigo()">Ingresar</button>
+                </div>
+                <p id="error-codigo" class="error-msg"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pantalla: mesa activa -->
+    <div id="pantalla-mesa" style="display:none;">
+
+        <!-- Sub-panel: esperando -->
+        <div id="mesa-estado" class="panel-activo">
+            <div class="panel-badge mesa">Mesa <span id="mesa-num-badge"></span></div>
+            <h2 id="mesa-sala-nombre"></h2>
+            <p id="mesa-sala-codigo" class="codigo-display"></p>
+            <div class="status-dot" id="mesa-status-dot"></div>
+            <p id="mesa-status-texto" class="status-texto">Esperando al supervisor...</p>
+        </div>
+
+        <!-- Sub-panel: ingresar cédula -->
+        <div id="mesa-cedula" class="panel-activo" style="display:none;">
+            <h2>Identificación</h2>
+            <p class="subtitle">Ingrese su número de cédula</p>
+            <input id="input-cedula" placeholder="Ej: 118340021" type="text" inputmode="numeric" />
+            <p id="error-cedula" class="error-msg"></p>
+            <button class="btn-primary" onclick="buscarEstudiante()">Continuar</button>
+        </div>
+
+        <!-- Sub-panel: elegir partido -->
+        <div id="mesa-partidos" style="display:none;" class="partidos-wrap">
+            <div id="info-estudiante" class="estudiante-banner"></div>
+            <div id="grid-partidos-voto" class="grid-partidos-voto"></div>
+        </div>
+
+        <!-- Sub-panel: confirmación -->
+        <div id="mesa-confirmacion" class="panel-activo" style="display:none;">
+            <h2>Confirmar voto</h2>
+            <p class="subtitle">¿Seguro que quiere votar por</p>
+            <span id="confirm-siglas" class="siglas-grande"></span>
+            <p id="confirm-nombre" class="confirm-nombre"></p>
+            <div class="confirm-btns">
+                <button onclick="cancelarVoto()">Cancelar</button>
+                <button class="btn-primary" onclick="enviarVoto()">Confirmar voto</button>
+            </div>
+        </div>
+
+        <!-- Sub-panel: esperando supervisor -->
+        <div id="mesa-espera" class="panel-activo" style="display:none;">
+            <div class="spinner"></div>
+            <p class="status-texto">Esperando validación del supervisor...</p>
+        </div>
+
+        <!-- Sub-panel: resultado -->
+        <div id="mesa-resultado" class="panel-activo" style="display:none;">
+            <div class="resultado-icon" id="resultado-icon"></div>
+            <h2 id="resultado-titulo"></h2>
+            <p id="resultado-texto" class="status-texto"></p>
+        </div>
+
+    </div>
+
+    <!-- Pantalla: supervisor activo -->
+    <div id="pantalla-supervisor" style="display:none;">
+        <div class="panel-activo supervisor-panel">
+            <div class="panel-badge supervisor">Supervisor</div>
+            <h2 id="supervisor-sala-nombre"></h2>
+            <p id="supervisor-sala-codigo" class="codigo-display"></p>
+            <div class="status-dot" id="supervisor-status-dot"></div>
+            <p id="supervisor-status-texto" class="status-texto">Conectado</p>
+
+            <div class="mesas-estado">
+                <div class="mesa-indicator" id="mesa-ind-1">
+                    <span class="dot"></span> Mesa 1
+                </div>
+                <div class="mesa-indicator" id="mesa-ind-2">
+                    <span class="dot"></span> Mesa 2
+                </div>
+            </div>
+
+            <button class="btn-primary" id="btn-abrir-sala" onclick="abrirSala()">Abrir sala</button>
+
+            <!-- Solicitud de voto entrante -->
+            <div id="supervisor-voto-panel" style="display:none;" class="voto-panel">
+                <p class="voto-label">Votos pendientes</p>
+                <div id="lista-votos-pendientes"></div>
+            </div>
+
+            <!-- Confirmación rápida -->
+            <div id="supervisor-confirmado" style="display:none;" class="confirmado-msg">
+                ✓ Voto registrado
+            </div>
+            <div id="supervisor-alerta" style="display:none;" class="alerta-msg"></div>
+        </div>
+    </div>
+
+    <script src="/static/js/mesa.js"></script>
+</body>
+</html>

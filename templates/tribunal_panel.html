@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tribunal Electoral</title>
+    <link rel="stylesheet" href="/static/styles/tribunal.css">
+
+
+</head>
+
+<body>
+
+    <!-- Nav -->
+    <nav>
+        <a onclick="cambiarSeccion('estudiantes')" id="link-estudiantes" class="active">Estudiantes</a>
+        <a onclick="cambiarSeccion('partidos')" id="link-partidos">Partidos</a>
+        <a onclick="cambiarSeccion('proceso')" id="link-proceso">Proceso electoral</a>
+    </nav>
+
+    <!-- Main -->
+    <main>
+
+        <!-- Panel: Estudiantes -->
+        <div id="panel-estudiantes">
+            <div class="panel-header">
+                <h2>Estudiantes</h2>
+                <button class="btn-add" onclick="abrirModal()">+ Añadir estudiante</button>
+            </div>
+            <div class="tabla-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cédula</th>
+                            <th>Nombre</th>
+                            <th>Apellidos</th>
+                            <th>Nivel</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-estudiantes"></tbody>
+                </table>
+            </div>
+            <p id="error-estudiantes" class="error-msg"></p>
+        </div>
+
+        <!-- Panel: Partidos -->
+        <div id="panel-partidos" style="display: none;">
+            <div class="panel-header">
+                <h2>Partidos</h2>
+                <button class="btn-add" onclick="abrirModalPartido()">+ Añadir partido</button>
+            </div>
+
+            <div id="grid-partidos"
+                style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem;"></div>
+            <p id="error-partidos" class="error-msg"></p>
+        </div>
+
+        <!-- Modal partido -->
+        <div id="modal-partido"
+            style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.2); backdrop-filter:blur(2px); z-index:100; align-items:center; justify-content:center;">
+            <div class="modal-card">
+                <h3>Nuevo partido</h3>
+                <input id="p-nombre" placeholder="Nombre completo" />
+                <input id="p-siglas" placeholder="Siglas" />
+                <input id="p-lema" placeholder="Lema" />
+                <input id="p-presidente" placeholder="Nombre del presidente" />
+
+                <label style="font-size:12px; color:#888; display:block; margin-bottom:4px;">Foto bandera</label>
+                <input type="file" id="p-bandera" accept="image/*" style="margin-bottom:12px;" />
+
+                <label style="font-size:12px; color:#888; display:block; margin-bottom:4px;">Foto presidente</label>
+                <input type="file" id="p-foto-presidente" accept="image/*" style="margin-bottom:4px;" />
+
+                <p id="error-partido" class="error-msg"></p>
+                <div class="modal-actions">
+                    <button onclick="cerrarModalPartido()">Cancelar</button>
+                    <button class="btn-primary" onclick="crearPartido()">Crear</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel: Proceso electoral -->
+        <div id="panel-proceso" style="display: none;">
+            <div class="panel-header">
+                <h2>Proceso electoral</h2>
+                <button class="btn-add" onclick="abrirConteoMesa()">Conteo por mesa</button>
+                <button class="btn-add" onclick="abrirConteo()">Realizar conteo</button>
+                <button class="btn-add" onclick="crearSala()">+ Crear sala</button>
+            </div>
+
+            <div class="tabla-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Nombre</th>
+                            <th>Estado</th>
+                            <th>Mesas</th>
+                            <th>Supervisor</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-salas"></tbody>
+                </table>
+            </div>
+            <p id="error-salas" class="error-msg"></p>
+        </div>
+        <!-- Modal: crear sala -->
+        <div id="modal-sala"
+            style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.2); backdrop-filter:blur(2px); z-index:100; align-items:center; justify-content:center;">
+            <div class="modal-card">
+                <h3>Nueva sala</h3>
+                <input id="sala-nombre" placeholder="Ej: Sala Sección 10-1" />
+                <p id="error-sala" class="error-msg"></p>
+                <div class="modal-actions">
+                    <button onclick="cerrarModalSala()">Cancelar</button>
+                    <button class="btn-primary" onclick="confirmarCrearSala()">Crear</button>
+                </div>
+            </div>
+        </div>
+        <div id="modal-conteo"
+            style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.2); backdrop-filter:blur(2px); z-index:100; align-items:center; justify-content:center;">
+            <div class="modal-card" style="max-width:560px; width:100%;">
+                <h3>Conteo de votos</h3>
+
+                <div id="conteo-resumen" style="display:flex; gap:12px; margin:16px 0;">
+                    <div class="conteo-stat">
+                        <span class="conteo-num" id="conteo-total">—</span>
+                        <span class="conteo-label">Total votos</span>
+                    </div>
+                    <div class="conteo-stat validos">
+                        <span class="conteo-num" id="conteo-validos">—</span>
+                        <span class="conteo-label">Válidos</span>
+                    </div>
+                    <div class="conteo-stat invalidos">
+                        <span class="conteo-num" id="conteo-invalidos">—</span>
+                        <span class="conteo-label">Inválidos</span>
+                    </div>
+                </div>
+
+                <table id="tabla-conteo" style="width:100%;">
+                    <thead>
+                        <tr>
+                            <th>Partido</th>
+                            <th>Siglas</th>
+                            <th style="text-align:right;">Votos</th>
+                            <th style="text-align:right;">%</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-conteo"></tbody>
+                </table>
+
+                <p id="error-conteo" class="error-msg"></p>
+
+                <div class="modal-actions" style="margin-top:16px;">
+                    <button onclick="cerrarConteo()">Cerrar</button>
+                </div>
+            </div>
+        </div>
+        <div id="modal-selector-mesa"
+            style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.2); backdrop-filter:blur(2px); z-index:100; align-items:center; justify-content:center;">
+            <div class="modal-card" style="max-width:480px; width:100%;">
+                <h3>Seleccionar mesa</h3>
+
+                <div id="lista-salas-selector" style="display:flex; flex-direction:column; gap:8px; margin:16px 0;">
+                    <p style="color:#888; text-align:center;">Cargando salas...</p>
+                </div>
+
+                <p id="error-selector-mesa" class="error-msg"></p>
+
+                <div class="modal-actions" style="margin-top:16px;">
+                    <button
+                        onclick="document.getElementById('modal-selector-mesa').style.display='none'">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal -->
+    <div id="modal">
+        <div class="modal-card">
+
+            <!-- Opciones -->
+            <div id="modal-opciones">
+                <h3>¿Cómo querés añadir estudiantes?</h3>
+                <div class="modal-opciones-btns">
+                    <button onclick="mostrarVista('archivo')">Cargar desde archivo</button>
+                    <button onclick="mostrarVista('manual')">Digitar manualmente</button>
+                </div>
+            </div>
+
+            <!-- Vista: CSV -->
+            <div id="modal-archivo" style="display: none;">
+                <h3>Cargar CSV</h3>
+                <p class="modal-hint">Formato: cedula, nombre, apellido_1, apellido_2, nivel</p>
+                <input type="file" id="input-csv" accept=".csv" />
+                <p id="error-csv" class="error-msg"></p>
+                <div class="modal-actions">
+                    <button onclick="cerrarModal()">Cancelar</button>
+                    <button class="btn-primary" onclick="subirCSV()">Cargar</button>
+                </div>
+            </div>
+
+            <!-- Vista: Manual -->
+            <div id="modal-manual" style="display: none;">
+                <h3>Nuevo estudiante</h3>
+                <input id="m-cedula" placeholder="Cédula" />
+                <input id="m-nombre" placeholder="Nombre" />
+                <input id="m-apellido1" placeholder="Apellido 1" />
+                <input id="m-apellido2" placeholder="Apellido 2" />
+                <input id="m-nivel" placeholder="Nivel" />
+                <p id="error-manual" class="error-msg"></p>
+                <div class="modal-actions">
+                    <button onclick="cerrarModal()">Cancelar</button>
+                    <button class="btn-primary" onclick="agregarManual()">Agregar</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        async function abrirConteoMesa() {
+            document.getElementById("error-selector-mesa").textContent = "";
+            document.getElementById("modal-selector-mesa").style.display = "flex";
+            document.getElementById("lista-salas-selector").innerHTML = "<p style='color:#888; text-align:center;'>Cargando salas...</p>";
+
+            try {
+                const res = await fetch("/salas");
+                if (!res.ok) throw new Error();
+                const salas = await res.json();
+
+                if (!salas.length) {
+                    document.getElementById("lista-salas-selector").innerHTML = "<p style='color:#888; text-align:center;'>No hay salas activas</p>";
+                    return;
+                }
+
+                document.getElementById("lista-salas-selector").innerHTML = salas.map(s => `
+            <button class="btn-sala-selector" onclick="seleccionarMesa('${s.nombre}')">
+                <strong>${s.nombre}</strong>
+                <span style="color:#888; font-size:0.85em;">${s.codigo} · ${s.status}</span>
+            </button>
+        `).join("");
+
+            } catch (e) {
+                document.getElementById("error-selector-mesa").textContent = "No se pudieron cargar las salas";
+            }
+        }
+
+        async function seleccionarMesa(nombreMesa) {
+            document.getElementById("modal-selector-mesa").style.display = "none";
+            await abrirConteoPorMesa(nombreMesa);
+        }
+        // ── Navegación ──────────────────────────────────
+        function cambiarSeccion(seccion) {
+            ["estudiantes", "partidos", "proceso"].forEach(s => {
+                const link = document.getElementById("link-" + s);
+                const panel = document.getElementById("panel-" + s);
+                const activo = s === seccion;
+                panel.style.display = activo ? "block" : "none";
+                link.classList.toggle("active", activo);
+            });
+        }
+
+        // ── Cargar estudiantes ──────────────────────────
+        async function cargarEstudiantes() {
+            const response = await fetch("/estudiantes");
+            const data = await response.json();
+
+            if (!response.ok) {
+                document.getElementById("error-estudiantes").textContent = data.detail;
+                return;
+            }
+
+            const lista = document.getElementById("lista-estudiantes");
+            lista.innerHTML = data.map(e => `
+        <tr>
+          <td>${e.cedula}</td>
+          <td>${e.nombre}</td>
+          <td>${e.apellido_1} ${e.apellido_2}</td>
+          <td>${e.nivel}</td>
+        </tr>
+      `).join("");
+        }
+
+        cargarEstudiantes();
+
+        // ── Modal ───────────────────────────────────────
+        function abrirModal() {
+            mostrarVista("opciones");
+            document.getElementById("modal").style.display = "flex";
+        }
+
+        function cerrarModal() {
+            document.getElementById("modal").style.display = "none";
+        }
+
+        function mostrarVista(vista) {
+            ["opciones", "archivo", "manual"].forEach(v => {
+                document.getElementById("modal-" + v).style.display = v === vista ? "block" : "none";
+            });
+        }
+
+        // Cerrar al hacer clic fuera del card
+        document.getElementById("modal").addEventListener("click", function (e) {
+            if (e.target === this) cerrarModal();
+        });
+
+        // ── CSV ─────────────────────────────────────────
+        async function subirCSV() {
+            const archivo = document.getElementById("input-csv").files[0];
+            if (!archivo) return;
+
+            const texto = await archivo.text();
+            const estudiantes = texto.trim().split("\n").map(linea => {
+                const [cedula, nombre, apellido_1, apellido_2, nivel] = linea.split(",").map(c => c.trim());
+                return { cedula, nombre, apellido_1, apellido_2, nivel };
+            });
+
+            try {
+                const response = await fetch("/estudiantes/bulk", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(estudiantes)
+                });
+
+                if (!response.ok) {
+                    const data = await response.json();
+                    document.getElementById("error-csv").textContent = data.detail;
+                    return;
+                }
+
+                cerrarModal();
+                cargarEstudiantes();
+            } catch {
+                document.getElementById("error-csv").textContent = "Algo salió mal";
+            }
+        }
+
+        // ── Manual ──────────────────────────────────────
+        async function agregarManual() {
+            const estudiante = {
+                cedula: document.getElementById("m-cedula").value,
+                nombre: document.getElementById("m-nombre").value,
+                apellido_1: document.getElementById("m-apellido1").value,
+                apellido_2: document.getElementById("m-apellido2").value,
+                nivel: document.getElementById("m-nivel").value
+            };
+
+            try {
+                const response = await fetch("/estudiantes", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(estudiante)
+                });
+
+                if (!response.ok) {
+                    const data = await response.json();
+                    document.getElementById("error-manual").textContent = data.detail;
+                    return;
+                }
+
+                cerrarModal();
+                cargarEstudiantes();
+            } catch {
+                document.getElementById("error-manual").textContent = "Algo salió mal";
+            }
+        }
+        async function cargarPartidos() {
+            const response = await fetch("/partidos");
+
+            if (!response.ok) {
+                const data = await response.json();
+                document.getElementById("error-partidos").textContent = data.detail;
+                return;
+            }
+
+            const partidos = await response.json();
+            const grid = document.getElementById("grid-partidos");
+
+            grid.innerHTML = partidos.map(p => `
+  <div class="carta-partido">
+    <img class="carta-bandera" src="${p.foto_bandera}" alt="Bandera ${p.Siglas}" />
+    <div class="carta-body">
+      <span class="carta-siglas">${p.Siglas}</span>
+      <span class="carta-nombre">${p.Nombre}</span>
+      <span class="carta-lema">"${p.Lema}"</span>
+      <div class="carta-presidente">
+        <img src="${p.foto_presidente}" alt="${p.Nombre_Presidente}" />
+        <span>${p.Nombre_Presidente}</span>
+      </div>
+    </div>
+  </div>
+`).join("");
+        }
+
+        function abrirModalPartido() {
+            document.getElementById("modal-partido").style.display = "flex";
+        }
+
+        function cerrarModalPartido() {
+            document.getElementById("modal-partido").style.display = "none";
+        }
+
+        document.getElementById("modal-partido").addEventListener("click", function (e) {
+            if (e.target === this) cerrarModalPartido();
+        });
+
+        async function crearPartido() {
+            const form = new FormData();
+            form.append("nombre", document.getElementById("p-nombre").value);
+            form.append("siglas", document.getElementById("p-siglas").value);
+            form.append("lema", document.getElementById("p-lema").value);
+            form.append("nombre_presidente", document.getElementById("p-presidente").value);
+            form.append("foto_bandera", document.getElementById("p-bandera").files[0]);
+            form.append("foto_presidente", document.getElementById("p-foto-presidente").files[0]);
+
+            try {
+                const response = await fetch("/partidos", { method: "POST", body: form });
+
+                if (!response.ok) {
+                    const data = await response.json();
+                    document.getElementById("error-partido").textContent = data.detail;
+                    return;
+                }
+
+                cerrarModalPartido();
+                cargarPartidos();
+            } catch {
+                document.getElementById("error-partido").textContent = "Algo salió mal";
+            }
+        }
+        // ── Salas ───────────────────────────────────────
+        function crearSala() {
+            document.getElementById("sala-nombre").value = "";
+            document.getElementById("error-sala").textContent = "";
+            document.getElementById("modal-sala").style.display = "flex";
+        }
+        function cerrarModalSala() {
+            document.getElementById("modal-sala").style.display = "none";
+        }
+        document.getElementById("modal-sala").addEventListener("click", function (e) {
+            if (e.target === this) cerrarModalSala();
+        });
+        async function confirmarCrearSala() {
+            const nombre = document.getElementById("sala-nombre").value.trim();
+            if (!nombre) {
+                document.getElementById("error-sala").textContent = "Escribí un nombre para la sala";
+                return;
+            }
+
+            try {
+                const response = await fetch("/salas", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ nombre })
+                });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    document.getElementById("error-sala").textContent = data.detail;
+                    return;
+                }
+
+                cerrarModalSala();
+                cargarSalas();
+            } catch {
+                document.getElementById("error-sala").textContent = "No se pudo crear la sala";
+            }
+        }
+
+
+        async function abrirConteoPorMesa(nombreMesa) {
+            document.getElementById("error-conteo").textContent = "";
+            document.getElementById("lista-conteo").innerHTML = "<tr><td colspan='4' style='text-align:center;color:#888;'>Cargando...</td></tr>";
+            document.querySelector("#modal-conteo h3").textContent = `Conteo: ${nombreMesa}`;
+            document.getElementById("modal-conteo").style.display = "flex";
+
+            try {
+                const [resPartidos, resVotos] = await Promise.all([
+                    fetch(`/conteo/mesa/${encodeURIComponent(nombreMesa)}`),
+                    fetch(`/conteo/votos/${encodeURIComponent(nombreMesa)}`)
+                ]);
+
+                if (!resPartidos.ok || !resVotos.ok) throw new Error();
+
+                const partidos = await resPartidos.json();
+                const votos = await resVotos.json();
+
+                document.getElementById("conteo-total").textContent = votos.total;
+                document.getElementById("conteo-validos").textContent = votos.validos;
+                document.getElementById("conteo-invalidos").textContent = votos.invalidos;
+
+                const totalPartidos = partidos.reduce((s, p) => s + p.votos, 0);
+
+                document.getElementById("lista-conteo").innerHTML = partidos.map(p => {
+                    const pct = totalPartidos > 0
+                        ? ((p.votos / totalPartidos) * 100).toFixed(1)
+                        : "0.0";
+                    return `
+                <tr>
+                    <td>${p.nombre}</td>
+                    <td><code>${p.siglas}</code></td>
+                    <td style="text-align:right; font-weight:600;">${p.votos}</td>
+                    <td style="text-align:right; color:#888;">${pct}%</td>
+                </tr>
+            `;
+                }).join("");
+
+            } catch (e) {
+                document.getElementById("error-conteo").textContent = "No se pudo cargar el conteo";
+            }
+        }
+        async function cargarSalas() {
+            try {
+                const response = await fetch("/salas");
+                const data = await response.json();
+
+                const tbody = document.getElementById("lista-salas");
+
+                if (!data.length) {
+                    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#888;">No hay salas activas</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = data.map(s => `
+            <tr>
+                <td><code>${s.codigo}</code></td>
+                <td>${s.nombre}</td>
+                <td><span class="badge badge-${s.status}">${s.status}</span></td>
+                <td>${s.mesas} / 2</td>
+                <td>${s.supervisor ? "✓" : "—"}</td>
+                <td>
+                    <button class="btn-sm" onclick="copiarCodigo('${s.codigo}')">Copiar código</button>
+                </td>
+            </tr>
+        `).join("");
+            } catch {
+                document.getElementById("error-salas").textContent = "No se pudieron cargar las salas";
+            }
+        }
+
+        function copiarCodigo(codigo) {
+            navigator.clipboard.writeText(codigo);
+        }
+
+        // Refrescar salas cada 5s cuando el panel está visible
+        setInterval(() => {
+            const panel = document.getElementById("panel-proceso");
+            if (panel.style.display !== "none") cargarSalas();
+        }, 5000);
+        cargarSalas();
+        cargarPartidos();
+        async function abrirConteo() {
+             document.querySelector("#modal-conteo h3").textContent = "Conteo de votos";
+            document.getElementById("error-conteo").textContent = "";
+            document.getElementById("lista-conteo").innerHTML = "<tr><td colspan='4' style='text-align:center;color:#888;'>Cargando...</td></tr>";
+            document.getElementById("modal-conteo").style.display = "flex";
+
+            try {
+                const [resPartidos, resVotos] = await Promise.all([
+                    fetch("/conteo/partidos"),
+                    fetch("/conteo/votos")
+                ]);
+
+                if (!resPartidos.ok || !resVotos.ok) throw new Error("Error al cargar datos");
+
+                const partidos = await resPartidos.json();
+                const votos = await resVotos.json();
+
+                const totalVotos = votos.total;
+                const totalValidos = votos.validos;
+                const totalInvalidos = votos.invalidos;
+                const totalPartidos = partidos.reduce((s, p) => s + p.votos, 0);
+
+                document.getElementById("conteo-total").textContent = totalVotos;
+                document.getElementById("conteo-validos").textContent = totalValidos;
+                document.getElementById("conteo-invalidos").textContent = totalInvalidos;
+
+                document.getElementById("lista-conteo").innerHTML = partidos.map(p => {
+                    const pct = totalPartidos > 0
+                        ? ((p.votos / totalPartidos) * 100).toFixed(1)
+                        : "0.0";
+                    return `
+                <tr>
+                    <td>${p.nombre}</td>
+                    <td><code>${p.siglas}</code></td>
+                    <td style="text-align:right; font-weight:600;">${p.votos}</td>
+                    <td style="text-align:right; color:#888;">${pct}%</td>
+                </tr>
+            `;
+                }).join("");
+
+            } catch (e) {
+                document.getElementById("error-conteo").textContent = "No se pudo cargar el conteo";
+            }
+        }
+
+        function cerrarConteo() {
+            document.getElementById("modal-conteo").style.display = "none";
+        }
+
+        document.getElementById("modal-conteo").addEventListener("click", function (e) {
+            if (e.target === this) cerrarConteo();
+        });
+    </script>
+
+</body>
+
+</html>

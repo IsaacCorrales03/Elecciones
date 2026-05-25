@@ -1,0 +1,553 @@
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --red:      #c80000;
+  --red-dim:  #f5e0e0;
+  --ink:      #0f0f0f;
+  --ink-2:    #555;
+  --ink-3:    #999;
+  --line:     #e6e6e4;
+  --surface:  #ffffff;
+  --bg:       #f4f3f0;
+  --green-bg: #d4f4e2;
+  --green-fg: #1a7a45;
+  --err-bg:   #fde8e8;
+  --err-fg:   #a33;
+  --radius:   12px;
+  --shadow:   0 4px 24px rgba(0,0,0,.08);
+}
+
+body {
+  min-height: 100vh;
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-size: 14px;
+  background: var(--bg);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Pantallas ── */
+#pantalla-rol,
+#pantalla-sala,
+#pantalla-mesa,
+#pantalla-supervisor {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+/* ── Cards base ── */
+.rol-card,
+.sala-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 2.5rem 2.75rem;
+  width: 100%;
+  max-width: 440px;
+  box-shadow: var(--shadow);
+}
+
+.rol-card h1,
+.sala-card h2 {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: .5rem;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: var(--ink-3);
+  margin-bottom: 1.75rem;
+  font-weight: 300;
+}
+
+/* ── Rol buttons ── */
+.rol-btns {
+  display: flex;
+  gap: .75rem;
+}
+
+.btn-rol {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+  padding: 1.5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fafaf8;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background .15s, border-color .15s, transform .1s;
+}
+
+.btn-rol:hover {
+  background: var(--bg);
+  border-color: #bbb;
+}
+
+.btn-rol:active { transform: scale(.97); }
+
+.rol-icon {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  display: block;
+}
+
+/* ── Back button ── */
+.btn-back {
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 12.5px;
+  color: var(--ink-3);
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: color .15s;
+}
+.btn-back:hover { color: var(--ink); }
+
+/* ── Lista salas ── */
+#lista-salas {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  margin-bottom: 1rem;
+}
+
+.sala-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fafaf8;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+
+.sala-item:hover {
+  background: var(--bg);
+  border-color: #bbb;
+}
+
+.sala-item .sala-nombre { font-size: 13.5px; font-weight: 500; }
+.sala-item .sala-codigo { font-size: 11px; font-family: monospace; color: var(--ink-3); }
+
+/* ── Divider ── */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin: 1.25rem 0 1rem;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+.divider::before, .divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+/* ── Código input ── */
+.codigo-wrap {
+  display: flex;
+  gap: .5rem;
+}
+
+.codigo-wrap input {
+  flex: 1;
+  padding: 9px 12px;
+  font-family: monospace;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  outline: none;
+  transition: border-color .15s;
+}
+.codigo-wrap input:focus { border-color: var(--ink-2); }
+
+/* ── Primary button ── */
+.btn-primary {
+  padding: 9px 20px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  background: var(--ink);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background .15s, transform .1s;
+  white-space: nowrap;
+}
+.btn-primary:hover { background: #333; }
+.btn-primary:active { transform: scale(.97); }
+
+/* ── Error ── */
+.error-msg {
+  font-size: 12px;
+  color: var(--err-fg);
+  margin-top: 8px;
+  min-height: 16px;
+  font-weight: 500;
+}
+
+/* ── Panel activo (mesa / supervisor) ── */
+.panel-activo {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 2.25rem 2.75rem;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.panel-activo h2 {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+/* ── Badge ── */
+.panel-badge {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.panel-badge.mesa       { background: #e8eeff; color: #2644c8; }
+.panel-badge.supervisor { background: var(--red-dim); color: var(--red); }
+
+/* ── Status dot ── */
+.status-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: #ccc;
+}
+.status-dot.active  { background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.15); }
+.status-dot.waiting { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,.15); }
+.status-dot.closed  { background: var(--red); }
+
+.status-texto {
+  font-size: 13px;
+  color: var(--ink-3);
+  font-weight: 300;
+}
+
+.codigo-display {
+  font-family: monospace;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--ink-3);
+  background: var(--bg);
+  padding: 3px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+}
+
+/* ── Mesas indicadores ── */
+.mesas-estado {
+  display: flex;
+  gap: .75rem;
+}
+
+.mesa-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.mesa-indicator .dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #ccc;
+  display: inline-block;
+}
+
+.mesa-indicator.conectada .dot { background: #22c55e; }
+
+/* ── Cédula input ── */
+#input-cedula {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 18px;
+  font-family: monospace;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  outline: none;
+  transition: border-color .15s;
+}
+#input-cedula:focus { border-color: var(--ink); }
+
+/* ── Grid partidos ── */
+.partidos-wrap {
+  width: 100%;
+  max-width: 700px;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.estudiante-banner {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  font-weight: 500;
+  box-shadow: var(--shadow);
+}
+
+.grid-partidos-voto {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.carta-voto {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+  box-shadow: var(--shadow);
+}
+
+.carta-voto:hover {
+  border-color: var(--ink);
+  box-shadow: 0 6px 20px rgba(0,0,0,.1);
+  transform: translateY(-2px);
+}
+
+.carta-voto img {
+  width: 100%;
+  height: 90px;
+  object-fit: cover;
+  background: var(--bg);
+  display: block;
+}
+
+.carta-voto-body {
+  padding: 10px 12px;
+}
+
+.carta-voto-siglas {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--red);
+  display: block;
+}
+
+.carta-voto-nombre {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+  display: block;
+  margin-top: 2px;
+}
+
+/* ── Confirmación ── */
+.siglas-grande {
+  font-family: 'Syne', sans-serif;
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+
+.confirm-nombre {
+  font-size: 13px;
+  color: var(--ink-3);
+  font-weight: 300;
+}
+
+.confirm-btns {
+  display: flex;
+  gap: .5rem;
+  margin-top: .5rem;
+}
+
+.confirm-btns button {
+  flex: 1;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-family: inherit;
+  font-weight: 500;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background .15s;
+}
+.confirm-btns button:hover { background: var(--bg); }
+
+/* ── Spinner ── */
+.spinner {
+  width: 28px; height: 28px;
+  border: 2.5px solid var(--line);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Resultado ── */
+.resultado-icon {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+/* ── Voto panel supervisor ── */
+.voto-panel {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  background: #fafaf8;
+}
+
+.voto-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+  margin-bottom: .75rem;
+}
+
+.voto-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-bottom: .5rem;
+  gap: .5rem;
+}
+
+.voto-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.voto-item-cedula {
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: monospace;
+  color: var(--ink);
+}
+
+.voto-item-partido {
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+
+.voto-item-btns {
+  display: flex;
+  gap: .35rem;
+}
+
+.btn-aceptar, .btn-rechazar {
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  transition: opacity .15s;
+}
+
+.btn-aceptar  { background: var(--green-bg); color: var(--green-fg); }
+.btn-rechazar { background: var(--err-bg);   color: var(--err-fg); }
+.btn-aceptar:hover, .btn-rechazar:hover { opacity: .8; }
+
+/* ── Mensajes flash ── */
+.confirmado-msg {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--green-fg);
+  background: var(--green-bg);
+  padding: 8px 16px;
+  border-radius: 8px;
+}
+
+.alerta-msg {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--err-fg);
+  background: var(--err-bg);
+  padding: 8px 16px;
+  border-radius: 8px;
+}
+
+/* ── Supervisor panel layout ── */
+.supervisor-panel {
+  max-width: 520px;
+}
